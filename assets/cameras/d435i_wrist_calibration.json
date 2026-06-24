@@ -1,0 +1,51 @@
+{
+  "model": "Intel RealSense D435i (wrist, simulated)",
+  "stream": "color/RGB",
+  "resolution": [
+    1280,
+    720
+  ],
+  "fx": 931.206,
+  "fy": 931.206,
+  "cx": 640.0,
+  "cy": 360.0,
+  "K": [
+    [
+      931.2057,
+      0.0,
+      640.0
+    ],
+    [
+      0.0,
+      931.2057,
+      360.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "hfov_deg": 69.0,
+  "vfov_deg": 42.27,
+  "official_fov_spec_deg": {
+    "rgb": [
+      69,
+      42
+    ],
+    "depth": [
+      87,
+      58
+    ]
+  },
+  "depth_units_m": 1.0,
+  "distortion_model": "none (rectified pinhole = D435i SDK rectified stream)",
+  "distortion_coeffs": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "note": "D435i streams are factory-rectified; official distortion ~0."
+}

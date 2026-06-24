@@ -1,0 +1,92 @@
+# FR3 bimanual scene configuration
+# Distances in metres, angles in degrees. Frame: +X = front (both robots face
+# +X), +Z = up, Y = lateral (left/right).
+# [KO] FR3 양팔 장면 설정. 단위: 거리=m, 각도=deg.
+#      좌표계: +X=정면(두 로봇이 바라보는 방향), +Z=위, Y=좌우.
+
+sim:
+  headless: true            # [KO] X server 없음 -> 항상 헤드리스. 검증은 video/ 로 저장.
+  physics_dt: 0.016667      # 60 Hz
+  rendering_dt: 0.016667
+
+robot:
+  # fr3_usd: null           # [KO] null=Isaac 에셋 서버에서 자동 탐색. 절대경로 지정도 가능.
+  eef_link: fr3_hand        # [KO] EEF(손) 링크. Panda 폴백 시 자동으로 panda_hand 로 교체.
+  fingers: [fr3_leftfinger, fr3_rightfinger]
+  base_separation: 0.91     # [KO] 두 base 사이 간격(Y축)
+  base_above_table: 0.07    # [KO] 로봇 base 가 테이블 윗면보다 이만큼 위
+  facing_yaw_deg: 0.0       # [KO] 두 로봇 모두 +X 정면(yaw=0)
+  ft_sensor_offset: 0.070   # [KO] 마지막 joint(플랜지)와 gripper(손) 사이 7cm FT 센서 간격
+  home_q: [0.0, -0.785, 0.0, -2.356, 0.0, 1.571, 0.785]  # [KO] 7관절 home 자세[rad]
+  wrist_cam_arm: right      # [KO] 손목 카메라를 단 팔: right | left | both
+  pedestal: true            # [KO] 각 base 아래에 지지 받침대(시각용) 표시
+  # --- mesh attachments on the hand/fingers (drawn in sim) ------------------
+  # Official Franka 3D-printable camera mount (RealSenseD435 mount) + D435i body,
+  # modelled from the Franka guide (doc R02241). Exact STL is on Franka World.
+  # [KO] 공식 Franka 3D 프린트 카메라 mount(RealSenseD435) + D435i 본체. Franka 가이드(R02241) 기반.
+  attach_camera_mount: true
+  # 공식 STL mount 의 손 기준 배치(코너 원점 bbox ~48x60x50mm). 렌더 보며 조정.
+  mount_xyz: [0.066, 0.030, 0.00]     # [KO] 손몸체 앞면(z[0.005,0.055]); base 만 손에 닿음
+  mount_rpy: [0.0, 0.0, 180.0]         # [KO] Z축 180도 회전(사용자 지시)
+  d435_xyz: [0.052, 0.0, 0.050]      # [KO] ★카메라 위치 단일 노브★: 보이는 D435i 본체+손목 센서 둘다 이 값 사용
+  # ORIGINAL UMI fin-ray finger (from umi-gripper.github.io OnShape) on each FR3 finger.
+  # [KO] ★원본 UMI★ fin-ray 손가락(umi-gripper.github.io OnShape)을 각 FR3 손가락에 부착.
+  attach_umi_fingers: true
+  umi_finger_mesh: assets/umi_orig/finray_finger.usd
+  umi_finger_scale: 0.9   # [KO] UMI 그리퍼 전체 0.9배 축소 (Z 16.3->14.7cm)
+  umi_grip_friction: { static: 1.1, dynamic: 1.0 }  # [KO] 안쪽면 마찰=사포급(고마찰)
+  umi_finger_xyz: [0.0, 0.0, -0.025] # [KO] finray 를 손쪽(위, -Z)으로 올려 더 위에서 부착
+  umi_finger_rpy_left:  [0.0, 0.0, 180.0]   # [KO] 좌 손가락 finray 회전(grip 면이 마주보게)
+  umi_finger_rpy_right: [0.0, 0.0, 0.0]     # [KO] 우 손가락 finray 회전(좌우 스왑: 이전이 반대였음)
+
+table:
+  top_height: 0.40          # [KO] 테이블 윗면 높이 z (절대값; 스펙엔 상대값만 있어 기본 0.40)
+  front_gap: 0.25           # [KO] 테이블 near edge 가 base 평면(x=0)보다 +X 로 이만큼 앞
+  depth: 0.60               # [KO] 테이블 X 길이
+  width: 1.40               # [KO] 테이블 Y 길이(두 로봇 간격 0.91 + 여유)
+  color: [0.4, 0.28, 0.2]
+
+object:                     # [KO] 테이블 위 디버그용 물체(카메라가 바라볼 대상)
+  shape: cube
+  size: 0.06
+  color: [0.1, 0.5, 0.9]
+  position: [0.45, -0.45, 0.45]   # [KO] 오른쪽 손목 카메라 아래(손목뷰에 물체가 보이게); 생략 시 테이블 앞중앙 자동
+
+cameras:
+  overview:                 # [KO] 전체 장면을 45도 사선으로 내려다보는 디버그 카메라
+    prim_path: /World/cam_overview
+    center: [0.35, 0.0, 0.45]  # [KO] 두 로봇+테이블의 대략적 중심(미드라인 y=0)
+    elevation_deg: 42.0     # [KO] 수평 위로 ~45도 (사선 뷰)
+    azimuth_deg: -32.0      # [KO] +Z 둘레 방위각(앞-우측에서 비스듬히). 0=정면(+X)
+    distance: 5.0           # [KO] 중심으로부터 카메라 거리(더 멀리서 전체를 담음)
+    resolution: [640, 480]
+  front:                    # [KO] 로봇 정면을 바라보는 카메라(전체가 보이게)
+    prim_path: /World/cam_front
+    center: [0.35, 0.0, 0.7]   # [KO] 장면 중심
+    elevation_deg: 0.0     # [KO] 정면이되 좀 더 위에서 내려다봄
+    azimuth_deg: 0.0        # [KO] +X(로봇 정면) 쪽에서 -X 로 바라봄
+    distance: 4.0           # [KO] 약간 더 멀리서(전체가 여유있게)
+    resolution: [640, 480]
+  side:                     # [KO] 측면 카메라(Y축 옆에서 로봇/테이블 옆모습)
+    prim_path: /World/cam_side
+    center: [0.35, 0.0, 0.7]   # [KO] 장면 중심
+    elevation_deg: 12.0     # [KO] 약간 위에서
+    azimuth_deg: -90.0      # [KO] -Y 측면에서 바라봄(+Z 둘레 -90도)
+    distance: 3.6           # [KO] 옆에서 충분히 멀리(전체 옆모습)
+    resolution: [640, 480]
+  topdown:                  # [KO] 테이블을 위에서 수직으로 내려다보는 뷰
+    prim_path: /World/cam_topdown
+    # center 생략 시 테이블 중앙 자동
+    height: 2.3             # [KO] 테이블 윗면에서 카메라까지 높이
+    resolution: [640, 480]
+  wrist:                    # [KO] 손목 카메라 = Intel RealSense D435i (공식 Franka mount 위치)
+    mount: official_fr3     # official_fr3 | manual
+    mount_xyz: [0.082, 0.0, 0.040] # [KO] D435i 센서=mount 앞(겹침 없음), 아래로 봄
+    look_at_table: true     # [KO] 손목 카메라가 ★테이블을 내려다보게★(워크스페이스가 보이게)
+    table_forward: 0.05     # [KO] 거의 똑바로 아래(테이블) 보게
+    look_down: true         # [KO] (구) look_at_table=false 일 때만 사용
+    tcp_z: 0.1034           # [KO] fr3_hand_tcp(파지점)의 +Z 거리. 광축이 이 점을 조준.
+    extra_tilt_deg: 0.0     # [KO] 미세조정용 추가 pitch(손 X축)
+    hfov_deg: 69.0          # [KO] D435i RGB 공식 수평화각(69deg)
+    resolution: [1280, 720] # [KO] D435i color/depth 네이티브 모드(16:9 -> 69x42 일치)
+    # distortion_coeffs: [0,0,0,0,0]  # [KO] D435i 출력은 rectified(왜곡 ~0). raw 곡률 원하면 8계수 입력
