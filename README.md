@@ -1,11 +1,5 @@
 # FR3 — bimanual FR3 Isaac Sim env with a pluggable model interface
 
-Ported from the VLF project and reshaped around a clean **model interface** so
-different policies / VLMs / scripted controllers can drive the same scene without
-touching the Isaac/USD code.
-
-[KO] VLF 시뮬 환경을 가져와 "모델을 쉽게 갈아끼우는 인터페이스" 중심으로 재구성.
-
 ## Scene (config/scene.yaml)
 Frame: **+X = front** (both robots face +X), **+Z = up**, **Y = lateral**.
 
